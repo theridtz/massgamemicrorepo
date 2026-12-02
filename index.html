@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass Game Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE loud, playful poster up top; a calm working deck below
+   IDEA a full-colour game-night poster that the deck slides up over
+   PICTURE the headline itself, set huge; then the cards dealt in as you scroll
+   COLOUR hot orange hero framed in orange, warm bone panel, ink cards
+   TYPE Barlow Condensed 900 display + Inter
+   LAYOUT inset nav bar, full-screen sticky hero, panel slides up with the card grid */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf5ee,#1a1514);--paper:light-dark(#fffdf9,#241e1c);--soft:light-dark(#f2e9dc,#2d2624);
+--ink:light-dark(#2a2120,#f5ede3);--muted:light-dark(#685b58,#bdafa7);
+--deck:#231c1b;--cream:#fffaf2;--or:#ff6a1a;
+--head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:Inter,"Helvetica Neue",Arial,sans-serif;
+--cw:clamp(150px,42vw,210px);--ratio:1.375}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+:root{--hot:#ec5f1a;--hotink:#fffaf2}
+.frame{position:fixed;inset:0;border:8px solid var(--hot);pointer-events:none;z-index:45}
+.nav{position:fixed;top:8px;left:8px;right:8px;z-index:44;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:56px;padding:6px 6px 6px 18px;background:#eae6e3;color:#2d2a26;border-radius:0 0 12px 12px}
+.nav .links{display:flex;gap:18px;flex-wrap:wrap}
+.nav a{color:inherit;text-decoration:none;font:800 17px/1 var(--head);text-transform:uppercase;letter-spacing:.02em}
+.nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.nav .word{font:900 24px/1 var(--head);text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .cta{justify-self:end;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:7px;background:#2d2a26;color:#eae6e3;font:800 17px/1 var(--head);text-transform:uppercase;letter-spacing:.02em;text-decoration:none!important}
+.hero{position:sticky;top:0;height:100svh;min-height:520px;background:var(--hot);color:var(--hotink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:88px max(4vw,20px) 48px;overflow:hidden}
+.hin{will-change:transform,opacity}
+.hero h1{font:900 clamp(62px,17vw,250px)/.84 var(--head);text-transform:uppercase;letter-spacing:-.01em;text-wrap:nowrap}
+.hero h1 span{display:block;width:max-content;margin-inline:auto}
+.hero p{margin:clamp(18px,3vw,32px) auto 0;max-width:34em;font-size:clamp(17px,1.6vw,20px);font-weight:500}
+.cue{position:absolute;left:50%;bottom:calc(6svh + 18px);color:inherit;text-decoration:none;translate:-50% 0;font:800 18px/1 var(--head);text-transform:uppercase;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue i{display:block;width:2px;height:28px;background:currentColor;animation:drip 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes drip{50%{transform:scaleY(.4)}}
+.panel{position:relative;z-index:2;background:var(--bg);border-radius:clamp(24px,4vw,44px) clamp(24px,4vw,44px) 0 0;margin-top:-6svh;box-shadow:0 -14px 30px -22px #1d171699}
+.phead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:clamp(20px,3vw,32px)}
+.phead h2{font:900 clamp(44px,7vw,88px)/.9 var(--head);text-transform:uppercase}
+.phead p{margin:0;font-size:17px;color:var(--muted);max-width:28em}
+.mini{opacity:0;translate:0 70px;transition:translate .7s cubic-bezier(.2,.7,0,1),opacity .6s,transform .2s,box-shadow .2s}
+.mini.shown{opacity:1;translate:0 0}
+@media(max-width:760px){.nav{grid-template-columns:1fr auto;padding-left:14px}.nav .links{display:none}.nav .word{text-align:left;font-size:21px}.nav .cta{font-size:15px;padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.mini{opacity:1;translate:none}.cue i{animation:none}}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,var(--cw));gap:clamp(12px,2vw,22px)}
+/* card front (shared by grid cards and the open card) */
+.mini,.big{container-type:inline-size}
+.front{position:relative;display:flex;flex-direction:column;background:var(--deck);color:var(--cream);border:2px solid var(--deck);border-radius:7cqw;overflow:hidden;padding:9cqw 8cqw 8cqw;text-align:left}
+.front::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fffaf233 1.6px,transparent 1.9px);background-size:10px 10px;mask-image:linear-gradient(160deg,#000 0%,transparent 55%);pointer-events:none}
+.front::after{content:"";position:absolute;inset:3.5cqw;border:1.5px solid #fffaf244;border-radius:4.5cqw;pointer-events:none}
+.pts{position:relative;align-self:flex-start;font:800 7cqw/1 var(--head);color:var(--or)}
+.ft{position:relative;margin-top:auto;font-family:var(--head);font-weight:800;line-height:.95;text-wrap:balance;hyphens:manual}
+.hint{position:relative;align-self:flex-start;margin-top:7cqw;padding:2.6cqw 5cqw;border-radius:999px;background:var(--or);color:#1d1514;font:700 5.6cqw/1 var(--body)}
+.mini{display:block;width:var(--cw);aspect-ratio:1/var(--ratio);padding:0;border:0;background:none;border-radius:16px}
+.mini .front{width:100%;height:100%}
+.mini:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 14px 26px -16px #1d1716}
+.mini:focus-visible{outline-offset:4px}
+.mini.lifted{visibility:hidden}
+/* open card overlay */
+.ov{position:fixed;inset:0;z-index:50}
+.scrim{position:absolute;inset:0;background:#1d1716b3;backdrop-filter:blur(3px);opacity:0;transition:opacity .45s}
+.ov.on .scrim{opacity:1}
+.big{position:fixed;transform-origin:0 0;perspective:2200px;transition:transform .6s cubic-bezier(.5,0,0,1)}
+.flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.5,0,0,1)}
+.ov.on .flipper{transform:rotateY(180deg)}
+.big .front,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.big .front{border-radius:22px;box-shadow:0 30px 60px -20px #000}
+.back{transform:rotateY(180deg);background:var(--cream);color:#2a2120;border:2px solid var(--deck);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 70px -20px #000}
+.bh{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 22px;background:var(--deck);color:var(--cream)}
+.ht{flex:1}
+.bh h2{font-size:clamp(26px,3.4vw,36px)}
+.bh .ep{display:block;margin-top:3px;font:800 18px/1 var(--head);color:var(--or);white-space:nowrap}
+.bh .ep.tag{white-space:normal;font:600 14px/1.3 var(--body);color:#fffaf2b3}
+.ib{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid #fffaf266;background:transparent;color:var(--cream);font-size:18px;font-weight:700;flex:none}
+.ib.x{background:var(--or);border-color:var(--or);color:#1d1514}
+.ib[disabled]{opacity:.3;cursor:default}
+.bs{flex:1;overflow-y:auto;overscroll-behavior:contain;font-size:15px;line-height:1.45;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start}
+.col{display:flex;flex-direction:column}
+.col>.sec:last-child{flex:1}
+.col+.col{border-left:1.5px solid #2a212022}
+.sec{padding:10px 20px;border-top:1.5px solid #2a212022}
+.col .sec:first-child{border-top:0}
+.sec h3{font-size:18px;text-transform:uppercase;margin-bottom:3px}
+.sec p{margin:0}
+.sec ol,.sec ul{margin:0;padding-left:1.25em;display:grid;gap:4px}
+.win{background:#f2e9dc}
+.win strong{box-shadow:inset 0 -.45em 0 #ff6a1a73}
+.safe{background:#f7e3b5;color:#6b450c}
+.sug{display:inline-block;font-size:11.5px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-right:5px;vertical-align:1px;opacity:.85}
+.deb{flex:1}
+.deb ul{list-style:none;padding:0}
+.deb li{border-left:3px solid var(--or);padding-left:10px}
+.count{font-size:13px;font-weight:600;opacity:.7;white-space:nowrap}
+.printall{display:none}
+footer{position:relative;z-index:2;background:var(--bg);border-top:1.5px solid var(--ink);padding:20px max(4vw,16px) 28px;font-size:14px;color:var(--muted)}
+@container (max-width:720px){.bs{grid-template-columns:1fr}.col+.col{border-left:0;border-top:1.5px solid #2a212022}}
+@media(max-width:600px){.count{display:none}.bh{padding-left:16px}.bh .ep{font-size:16px}.sec{padding:9px 16px}}
+@media(prefers-reduced-motion:reduce){.big,.flipper,.scrim,.mini{transition:none!important}}
+@media print{body{background:#fff}.nav,.frame,.hero,footer,.phead,.deck,.ov,</style>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+<nav class="nav" aria-label="Main"><div class="links"><a href="#games">Games</a></div><span class="word">Mass Game Playbook</span><a class="cta" href="#games">Browse games</a></nav>
+<main>
+<header class="hero"><div class="hin"><h1><span>Game</span><span>Repository</span></h1><p>Micro Games for Your Mass Activities</p></div><a class="cue" href="#games" aria-label="Scroll to the games">Scroll<i></i></a></header>
+<section class="panel band" id="games"><div class="in"><div class="phead"><h2>All games</h2><p>In deck order. Tap a card to flip it open and see how to play.</p></div><div class="deck" id="deck"></div>
+</div></section>
+<div class="printall" id="printall"></div>
+</main>
+<footer>Event points go to a team’s overall event score. Objectives and debrief questions are facilitator suggestions. Safety notes marked Suggested supplement the slide instructions.</footer>
+<div id="ovroot"></div>
+<script>
+{
+/* source: G to 100 · Facilitator Game Guide, in PDF page order */
+const GAMES=[
+{t:'Knees · Shoulders · Colours',ep:12,
+ obj:'Practise listening for cues, controlling impulses and reacting quickly.',
+ play:'Challenge another team and pair each player with an opponent. Put four differently coloured cups between each pair. On a body-part cue, both players touch their own named body part with both hands. On a colour cue, they try to grab the matching cup. The first correct grab wins the cup for that pair. Tally the cups won across all pairs. The team with more cups earns one match point. Replay tied rounds and reset the cups between rounds.',
+ win:'First team to <strong>seven match points</strong> earns <strong>12 event points</strong>.',
+ log:'Two teams with one-to-one pairings, four differently coloured cups per pair, a caller and a match scoreboard.',
+ safe:['Wait for the cue.','Keep hands off opponents and avoid pushing or wrestling for cups.'],sug:[],
+ deb:['What helped you wait for the full cue?','How did you recover after a false start?']},
+{t:'Left Right 1234',ep:12,
+ obj:'Practise attention, spatial awareness and responding accurately under pressure.',
+ play:'Form one large circle facing the centre and mix the teams so teammates stand apart. The facilitator calls numbers. Using their own orientation, players make one small jump per call: 1 left, 2 right, 3 forwards and 4 backwards. Keep facing the centre. Anyone who moves the wrong way steps out.',
+ win:'The <strong>last player standing</strong> earns <strong>12 event points</strong> for their team.',
+ log:'Clear open floor, a caller and room for eliminated players outside the circle.',
+ safe:['Use small jumps with space between players.'],sug:['Agree on a step-based option for players who need it.'],
+ deb:['How did you remember the four cues?','What changed as you felt more pressure to stay in?']},
+{t:'Running Rubix',ep:12,
+ obj:'Practise visual planning, tracking changes and coordinating a relay.',
+ play:'Start each team with the same mixed cone arrangement. Teams line up behind a start line. One runner at a time goes to the grid, swaps exactly two cones, returns and tags the next teammate. Continue until each of the four columns contains a single colour. The final runner returns to stop the clock.',
+ win:'The <strong>fastest correct finish</strong> earns <strong>12 event points</strong>.',
+ log:'A 4 × 4 grid per competing team, 16 cones per grid (four each in four colours), start lines and timing.',
+ safe:['Only one runner may be at the grid per team.'],sug:['Keep team routes clear and spaced apart.'],
+ deb:['Which swaps solved more than one problem?','How did you keep track of what your teammates changed?']},
+{t:'Silent Night',ep:20,
+ obj:'Practise careful handovers, patience and team coordination.',
+ play:'Sit in a circle with one player holding two bells. On the signal, send one bell clockwise and the other anticlockwise. Pass to the next person without skipping anyone or holding the clapper still. Each bell must complete a full circuit. If either rings, return both bells to the starter and begin again while the clock keeps running.',
+ win:'When both bells return silently, stop the clock. The <strong>fastest successful team</strong> earns <strong>20 event points</strong>.',
+ log:'Two bells per team, seated circles with the same number of players and a timer.',
+ safe:[],sug:['Keep each handover within easy reach and pass the bells by hand.'],
+ deb:['What made a handover easy for the next person?','How did your team react when it had to restart?']},
+{t:'Count to Infinity: Number Relay',ep:14,
+ obj:'Practise visual scanning, sequence tracking and precise relay handovers.',
+ play:'Challenge another team. From behind the start line, the first runner goes to the number sheet and marks 1. They return and pass the marker to the next runner, who marks 2. Continue in order, marking one number per turn with only one runner at the sheet. Correct any wrong mark before continuing. After marking 50, the final runner returns for the facilitator’s check.',
+ win:'The <strong>first team to mark all 50 numbers</strong> correctly in order and return earns <strong>14 event points</strong>.',
+ log:'Two identical number sheets, two markers, start lines and a facilitator to check completion.',
+ safe:[],sug:['Leave space between lanes and have waiting players stay behind their line.'],
+ deb:['How did each runner know which number to find?','When did slowing down help the team finish faster?']},
+{t:'Statue of Balance',ep:10,
+ obj:'Practise balance, coordination and giving precise instructions.',
+ play:'Choose a volunteer and a comfortable, steady pose. Teammates place lightweight cups on the volunteer one at a time. Each cup must rest directly on the volunteer. Players cannot stack or nest cups, grip them, tape them down or support them with their hands. When ready, teammates step back. Count the cups that stay balanced for five seconds. Teams may retry within the time limit.',
+ win:'The team that <strong>balances the most cups</strong> for the full five seconds earns <strong>10 event points</strong>.',
+ log:'One volunteer per team, equal supplies of lightweight cups and the same time limit for all teams.',
+ safe:['Keep the volunteer’s face clear and use a comfortable pose.'],sug:['Let the volunteer end the attempt whenever they need to move.'],
+ deb:['Which placements were most reliable?','How did the volunteer and team signal when to pause or adjust?']},
+{t:'The Ultimate Marshmallow',ep:10,
+ obj:'Practise listening, counting aloud and keeping a shared rhythm.',
+ play:'Stand in a circle and speak in order, one phrase per person. Start with “1 marshmallow”, “Check it out”, then “Woo!” For 2, say “2 marshmallows”, then “Check it out” twice and “Woo!” twice. At each level, say the new marshmallow number once, then repeat each of the two phrases that many times. Advance one person around the circle per phrase. Restart at 1 after a wrong phrase or lost sequence.',
+ win:'The <strong>highest fully completed marshmallow number</strong> earns <strong>10 event points</strong>.',
+ log:'Space for each team to form a circle, a timer and the same time limit for all teams. Track the highest completed number.',
+ safe:[],sug:['Give participants space in the circle and allow a seated version where needed.'],
+ deb:['How did you track both the phrase and how many times it had been said?','What helped the group restart after an error?']},
+{t:'Air Ball',ep:10,
+ obj:'Practise communication, inclusive participation and controlled handoffs.',
+ play:'Form a circle and begin on the facilitator’s signal. Tap the beach ball upwards with your hands. Players cannot catch or hold it, and a different person must make each successive tap. Every teammate must touch the ball at least once for the streak to count. If the ball hits the ground, record the streak and restart at zero. Keep trying until time is called.',
+ win:'Rank teams by their best valid consecutive-tap streak. Each of the <strong>top three teams</strong> earns <strong>10 event points</strong>.',
+ log:'One beach ball and a clear circle per team, equal team sizes and time limits, and a way to track consecutive taps and who has contributed.',
+ safe:[],sug:['Keep circles apart and call for the ball before moving across another player’s space.'],
+ deb:['How did you make sure everyone contributed?','What kinds of taps gave the next person time to react?']},
+{t:'Giant Skip',ep:15,
+ obj:'Practise synchronising movement, keeping a steady rhythm and resetting as a team.',
+ play:'Choose 10 jumpers and two rope turners. All 10 jumpers start inside the rope. Turners agree on a steady rhythm. Count one skip only when all 10 clear a full rope turn. If anyone catches the rope, the streak ends. Reset the count for the next attempt and record the best streak within the facilitator’s time limit.',
+ win:'The team with the <strong>most consecutive successful skips</strong> earns <strong>15 event points</strong>.',
+ log:'One long skipping rope per active team, 12 roles (10 jumpers and two turners), an open area and a timer or counter.',
+ safe:[],sug:['Use level, clear ground.','Space jumpers apart and have turners stop immediately when someone stumbles.'],
+ deb:['What helped 10 people jump at the same moment?','How did the turners adapt their pace to the group?']},
+{t:'Something’s Fishy',ep:10,
+ obj:'Practise hand-eye coordination, turn-taking and supporting teammates through a precision task.',
+ play:'Gather around the fishing carousel and start on the facilitator’s signal. Take turns lifting a toy fish with a supplied fishing rod. Players may use only the rod to lift the fish. Finish when every teammate has caught at least one fish. Stop the clock when the last teammate succeeds.',
+ win:'Rank teams by completion time. Each of the <strong>three fastest teams</strong> earns <strong>10 event points</strong>.',
+ log:'Toy fishing carousel, toy fish, supplied rods and a timer. Use the same equipment and team size for every attempt.',
+ safe:[],sug:['Keep rods pointed towards the carousel and give the active player space.'],
+ deb:['What advice made the next person’s turn easier?','What did you do when a teammate needed several tries?']},
+{t:'Throw the Slipper',ep:15,
+ obj:'Practise aim, turn-taking and adjusting after feedback.',
+ play:'Challenge another team and build matching slipper pyramids in marked target areas. Standing behind the throwing line, teams alternate one throw at a time and rotate throwers within each team. Throw the spare slipper at the opposing pyramid. The first team to topple it wins the round. Rebuild both pyramids and alternate which team throws first in the next round.',
+ win:'<strong>First to win three rounds</strong> earns <strong>15 event points</strong>.',
+ log:'Two matching sets of slippers for the pyramids, a spare throwing slipper, marked targets, a throwing line and a round scoreboard.',
+ safe:['Keep target areas clear.','Retrieve slippers only on the facilitator’s signal.'],sug:[],
+ deb:['How did you adjust your throw after a miss?','What did your team learn by watching successive attempts?']},
+{t:'Blindfold Jenga',ep:null,tag:'One block. No peeking. Trust your team’s directions.',
+ obj:'Practise giving precise verbal instructions, listening under pressure and checking that a teammate has understood before giving the next cue.',
+ play:['Set up one Jenga tower on a stable table. Place a loose block in a marked spot beside the tower, within easy reach of the player.','Each team nominates one player for the round. Teams take turns using the shared tower. The active player gets into position at the table before putting on the blindfold.','On the facilitator’s signal, teammates guide their player to pick up the loose block and place it on top of the tower. They may speak but may not touch the player, the block or the tower. Give one instruction at a time using the player’s left and right.','A placement counts once the player releases the block and the tower stays standing. Leave the block on top and place another loose block in the marked spot for the opposing team’s turn.','Continue alternating turns. Nominate a different player each time so more teammates get a chance to build.'],
+ win:'If a team <strong>knocks over the tower</strong> during its turn, <strong>the opposing team wins</strong>. If only the loose block drops and the tower stays upright, return it to the marked spot and let the same player retry.',
+ log:'One complete Jenga set, spare blocks for placement, a flat and stable table, comfortable blindfolds and tape to mark the block’s starting spot. Assign a facilitator to signal each turn and judge whether a placement counts.',
+ safe:['Keep the blindfolded player stationary and place the block and tower within comfortable reach.','Keep faces clear of the tower and have the facilitator pause play immediately if the tower falls.','Players can remove the blindfold at any time.'],sug:[],
+ deb:['Which instruction was easiest to act on? What made it clear?','What happened when more than one teammate spoke at once?','How did you check that your teammate was ready before giving the next instruction?']},
+{t:'Straw Race',ep:12,
+ obj:'Practise pacing as a group, communicating and adapting as more people join.',
+ play:'At Point A, two players balance a single straw between their index fingertips, one finger at each end. Move together to Point B without gripping or dropping it. Return to A and add a third player. Form a closed circle, linking each pair of neighbours with a straw. Repeat the route with three, then four, then five players. Only one fingertip may touch each straw end. After a drop, restart that stage from A while the clock keeps running.',
+ win:'The <strong>fastest team to finish all four stages</strong> earns <strong>12 event points</strong>.',
+ log:'Up to five active players per team, five straws for the largest formation, marked Points A and B, clear routes and a timer.',
+ safe:[],sug:['Keep teams in separate lanes and use a controlled walking pace.'],
+ deb:['What became harder when the circle grew?','How did your team adjust its pace or direction without losing the straws?']},
+{t:'Air Straw',ep:10,
+ obj:'Practise hand-eye coordination, concentration and learning from repeated attempts.',
+ play:'The first player balances one straw on top of a closed fist, tosses it gently upwards and catches it with the same hand. The next player attempts two straws. Rotate through the team and add one straw after each successful turn, up to 10. Catch every straw in a single attempt. After any drop, restart the sequence at one straw.',
+ win:'The team’s score is the largest number of straws caught in a successful turn, up to 10. The <strong>highest score</strong> earns <strong>10 event points</strong>.',
+ log:'Ten straws per team and space for players to take turns. The slides give a maximum score of 10 but specify no time limit.',
+ safe:[],sug:['Toss gently and keep bystanders clear of the active player.'],
+ deb:['What changed in your technique as the bundle grew?','How did earlier attempts help the next player?']},
+{t:'Grab the Chicken',ep:20,
+ obj:'Practise reaction speed, decision-making and agility within agreed rules.',
+ play:'Two teams face each other behind start lines equally distant from a rubber chicken placed in the centre. Number players so each has an opponent with the same number. When called, the two active players race to collect the chicken and carry it back behind their own line. The opponent may gently tag the carrier. If tagged, the carrier places the chicken down and either active player may collect it. Reset the chicken to the centre after each score.',
+ win:'A successful return earns one match point. The <strong>first team to seven match points</strong> earns <strong>20 event points</strong>.',
+ log:'Two teams with matching player numbers, a rubber chicken, two start lines, a centre mark, a caller and a scoreboard.',
+ safe:['Use gentle tags only.','Do not push or grab other players, or throw the chicken.'],sug:['Keep spectators clear of both running lanes.'],
+ deb:['When did waiting or changing direction help?','What helped you compete at speed while respecting the contact rules?']},
+{t:'Tic Tac Toe',ep:20,
+ obj:'Practise tactical thinking, spotting threats and handing over decisions quickly.',
+ play:'Challenge another team. Give one team three X markers and the other three O markers. Teams line up behind their start lines. On “Go!”, one runner from each team heads to the grid, places one marker in an empty square, returns and tags the next runner. Once a team has placed all three of its markers, each runner may move one of their own markers to an empty square. Players may not move an opponent’s marker.',
+ win:'The <strong>first team to get three in a line</strong> (horizontal, vertical or diagonal) earns <strong>20 event points</strong>.',
+ log:'One shared 3 × 3 grid, three X markers, three O markers, two start lines and a facilitator to confirm a winning line.',
+ safe:['Only one runner per team may be at the grid.'],sug:['Have runners approach from designated sides and avoid diving for squares.'],
+ deb:['How did you decide when to attack or block?','How did the next runner know what move you wanted them to make?']},
+{t:'Tower of Chairs',ep:12,
+ obj:'Practise design, experimentation and collaborative problem-solving.',
+ play:'Work together to stack miniature chairs on top of one base chair. Only the four legs of the base chair may touch the table or ground. Balance the chairs so the tower stands on its own.',
+ win:'The team with the <strong>most chairs in a standing tower</strong> earns <strong>12 event points</strong>.',
+ log:'Miniature chairs and a flat, stable stacking surface per team. A time limit and tie-break procedure are unspecified.',
+ safe:[],sug:['Keep faces out of the tower’s fall zone and collect fallen pieces before resuming.'],
+ deb:['Which chair positions made the tower more stable?','Which design change gave you room to add more chairs?']},
+{t:'Duck Dash',ep:null,tag:'Move to the music. Grab a duck when it stops.',
+ obj:'Practise quick reactions, spatial awareness and decision-making as players move around a shared space and react to a sudden cue.',
+ play:['Each team selects five representatives. Spread the players out in the marked playing area and set out one fewer rubber duck than the number of players. For example, start with 19 ducks for 20 players.','When the music starts, players walk around the area. They must keep moving until the music stops and leave the ducks in place.','When the facilitator stops the music, each player tries to pick up one duck. Anyone without a duck moves to the designated elimination area.','If two players reach for the same duck, the facilitator awards it to the player who clearly picked it up first. If the call is unclear, replay the contest between those two players with one duck.','Reset the ducks before each round, keeping one fewer duck than the number of remaining players. Continue until two players compete for the final duck.'],
+ win:'The player who <strong>secures the final duck</strong> wins. If you’re scoring by team, <strong>that player’s team wins the station</strong>.',
+ log:'Rubber ducks, a portable speaker, a device to control the music, boundary markers and a designated elimination area. Use a flat, open space and spread the ducks apart to reduce crowding. The facilitator controls the music, judges contested grabs and resets the ducks between rounds.',
+ safe:['Keep the game at walking pace.','Players may bend to pick up a duck.','No diving, pushing, blocking or pulling a duck from someone’s hand.','Give a clear visual stop cue alongside the music for players who may have difficulty hearing it.'],sug:[],
+ deb:['Where did you position yourself to keep more than one duck within reach?','What did you do when someone else went for the duck you had in mind?','How did your strategy change as fewer ducks remained?']},
+{t:'Claw Machine',ep:null,tag:'Work the sticks. Clear a path. Get the orange ball out.',
+ obj:'Practise spatial problem-solving, precise movement and teamwork. Players coordinate their sticks to move obstructing balls and guide the orange ball out of the bucket.',
+ play:['Give each team a bucket filled with coloured balls, including one orange ball mixed among them. Give every team the same number of balloon-tipped sticks.','On the facilitator’s signal, teams play simultaneously. Insert the sticks through the holes in the bucket and use the balloon tips to nudge the balls towards the opening.','Teammates can work from different sides of the bucket. Move other balls out of the way or remove them to clear a path for the orange ball.','Use only the supplied sticks to move the balls. Keep the bucket upright, with no shaking, tipping or reaching inside by hand. Call the facilitator when the orange ball is fully out.'],
+ win:'The <strong>first team to get its orange ball completely out</strong> of the bucket wins the round. For multiple rounds, reset each bucket and tally round wins. The team with the <strong>most round wins</strong> takes the game.',
+ log:'Prepare one sturdy bucket with access holes per team, matching sets of coloured balls with one orange ball each, and an equal number of balloon-tipped sticks. Before play, test that the balloon tips fit through the access holes, the balls stay inside during setup, and the orange ball can be guided out through the opening with the sticks alone.',
+ safe:['Use buckets with smooth hole edges and sticks with blunt ends.','Set each bucket on a stable surface and leave room for players to work without bumping one another.','Keep stick tips pointed towards the bucket and clear away any burst balloon pieces before resuming.'],sug:[],
+ deb:['What told you it was time to clear other balls before moving the orange one?','When did using two sticks together help? When did they get in each other’s way?','What instruction helped your teammates make a more precise move?']},
+{t:'Wind-Up Cars',ep:null,
+ play:['Mark a clear start line and finish line on a flat, open area, far enough apart for the cars to run (for example 10–15 feet, adjusted for the space and the participants’ age).','Place both wind-up cars on the start line. Check that they are set up the same way and that their winding mechanisms work.','The first representative from each team lines up behind the start line.','On the signal, each player winds up their car, pulls it back to charge it, and both players release at the same time.','When the cars stop, the car that stopped closer to the finish line loses the round, and that team awards 1 point to the opposing team. If both cars stop the same distance away, the game master may replay the round.','Send up the next pair of representatives and repeat.'],
+ win:'Keep playing rounds until one team reaches <strong>5 points</strong>. The <strong>first team to 5 points</strong> wins. A team scores when the opposing team’s car stops closer to the finish line.',
+ log:'Two identical or similar wind-up cars, one per competing pair, in good working condition and behaving alike for fairness. A flat, smooth surface or track with a clearly marked start line and finish line, with tape, cones or chalk to mark the boundaries.',
+ safe:[],sug:[],deb:[]},
+{t:'Up and Down',ep:null,tag:'Stand yours up. Tap theirs down.',
+ obj:'Finish with more upright cups than the opposing team. Players practise dividing responsibilities, communicating on the move and deciding when to defend their own cups or target the other team’s.',
+ play:['Divide players into two equal teams and assign each team a cup colour. Scatter equal numbers of both colours across the marked playing area. Mix the colours and start every cup upright.','On the facilitator’s signal, both teams enter the area. Players can stand their own fallen cups back up or gently tap an opposing cup onto its side.','Handle one cup at a time and keep it where it was set up. Once you’ve flipped a cup, move on so another player can reach it. Players may not guard cups by blocking opponents.','When the timer buzzes, everyone steps back immediately. The facilitator counts the cups of each colour that are standing on their bases.'],
+ win:'The team with <strong>more upright cups</strong> wins the round. If the count is tied, reset the cups and replay the round. Play a single round or a best-of-five match, where the <strong>first team to win three rounds</strong> takes the game.',
+ log:'Two equal sets of lightweight cups in distinct colours, cones or tape, a timer and a scorecard. Use a flat, non-slip playing surface with room to move between cups. Set the round duration before play, such as five minutes, and keep it consistent across rounds.',
+ safe:['Keep players at walking pace and use gentle hand taps only.','No throwing objects, diving for cups, pushing or reaching between another player’s feet.','If two players reach for the same cup at once, both step back and move to another cup.'],sug:[],
+ deb:['How did your team decide when to stand your cups back up and when to tap the opposing team’s cups down?','Which areas did your team cover well? Which ones kept getting missed?','What would you change about your team’s roles or positioning in the next round?']},
+{t:'March Madness',ep:null,tag:'March on the spot. Can you stay where you started?',
+ obj:'Practise balance, body awareness and controlled movement. Each player tries to stay inside a marked box while marching in place with their eyes covered.',
+ play:['Divide the group into two teams. Each team selects three representatives. Give each of the six players their own marked box to prevent collisions.','Show players the boundaries and demonstrate how to march in place using small, controlled steps. Have each player stand in the centre of their box before putting on their blindfold.','On the facilitator’s signal, all six players begin marching on the spot. They must keep marching and find their own rhythm. Teammates can cheer but cannot give directions.','If any part of a player’s foot lands beyond the marked boundary, the referee calls their name. The player stops, removes their blindfold and walks to the waiting area.','Play continues until one player remains. Rotate in new representatives for the next round.'],
+ win:'The <strong>last player still marching inside their box</strong> earns <strong>one point</strong> for their team. Before play, decide whether to award the match to the team with the most points after a set number of rounds or the first team to reach five points.',
+ log:'Six blindfolds, flat floor tape or chalk, a clear playing area and a scorecard. Start with boxes of about 1.8 m × 1.8 m, adjust to suit the group and leave clear space between boxes. Assign referees so every boundary can be watched throughout the round.',
+ safe:['Use a level, non-slip surface.','Keep steps small and steady, with feet close to the floor.','Referees should stop a player immediately if they lose balance.','Players may stop and remove their blindfold at any time.','Keep the area around every box clear.'],sug:[],
+ deb:['How close did you think you were to your starting spot? Where did you actually end up?','What helped you stay steady or notice that you were drifting?','If you played again, what would you change about your rhythm, posture or step size?']},
+{t:'Cups Afloat',ep:null,tag:'Stack five tiers. Keep the balloon in the air.',
+ obj:'Build a five-tier cup pyramid while keeping a balloon airborne. Players practise hand-eye coordination, split their attention between two tasks and decide when to pause stacking for the next tap.',
+ play:['One player from each team steps up to their workstation. Each station has 15 cups and one inflated balloon.','On “Go!”, players tap their balloons into the air and start building. Stack the cups in five tiers, with 5 cups at the base, then 4, 3, 2 and 1.','Keep the balloon airborne with gentle taps while placing and adjusting cups. Players may use either hand but may not catch, hold or rest the balloon on the table. Teammates can cheer while the active player handles both tasks.','If the balloon touches the floor, that player is eliminated from the round. When the pyramid is complete, the player calls “Done!” and keeps the balloon airborne until the facilitator verifies the stack.'],
+ win:'The <strong>first player to complete a freestanding five-tier pyramid</strong> with their balloon still airborne earns <strong>one point</strong> for their team. If both players finish at the same time and both builds are valid, replay the round. If both are eliminated, reset and replay. Rotate players between rounds and play to a target agreed before the game, such as 10 points.',
+ log:'Provide 15 matching lightweight cups, one similarly inflated balloon and a stable table per team. Keep spare balloons and a scorecard ready. Position the workstations far enough apart for players to tap their balloons without interfering with one another.',
+ safe:['Keep the area around each table clear.','Players stay at their own workstation and should let a drifting balloon go if reaching for it would require lunging or entering another player’s space.','Clear any burst balloon pieces before restarting.'],sug:[],
+ deb:['How did you decide when to place another cup and when to tap the balloon?','What tapping height or rhythm gave you enough time to stack?','What would you change about your cup layout or building sequence next time?']},
+{t:'Ball Carousel',ep:null,tag:'Toss right. Catch left. Keep the whole circle in sync.',
+ obj:'Complete 10 consecutive ball exchanges without a drop. Players practise hand-eye coordination, shared timing and adjusting their toss to help the next person catch it.',
+ play:['Form two circles, one per team. Space players evenly and give each person one lightweight ball to hold in their right hand.','On the facilitator’s cue, everyone gently tosses their ball underhand to the neighbour on their right and catches the ball coming from their left with their left hand.','If everyone catches their incoming ball, the team earns one successful exchange. Players transfer their caught ball to their right hand and wait for the next cue.','If any ball drops, that team’s streak resets to zero. Retrieve the ball, reset the circle and rejoin on the next cue. The other team keeps its streak.','Continue until a team completes 10 successful exchanges in a row.'],
+ win:'The <strong>first team to reach 10 consecutive successful exchanges</strong> wins the round. If both teams reach 10 on the same cue, the round is a draw. For multiple rounds, tally round wins to determine the overall winner.',
+ log:'One lightweight foam ball per player, a flat open area with room for two separate circles, and a scorecard or visible scoreboard. Demonstrate one full exchange before starting. Assign someone to track each team’s streak.',
+ safe:['Use gentle, underhand tosses within your neighbour’s reach.','Leave space between circles and retrieve dropped balls between cues.','If a ball rolls into the other team’s circle, wait for the facilitator to pause play before collecting it.'],sug:[],
+ deb:['What made a toss easy for your neighbour to catch?','What helped everyone release and catch on the same cue?','After a drop, what did your team change on the next attempt?']},
+{t:'30-Second Memory Draw Challenge',ep:null,tag:'Call it. Sketch it. Remember it.',
+ obj:['Communicate clearly and work in sync under time pressure.','Use quick sketches as memory cues to recall a sequence of items.'],
+ play:['<strong>Choose a Caller and a Drawer.</strong> Two teams face off. Each Caller receives a list of 20 items, and each Drawer receives a blank 20-box grid, numbered 1 to 20. Only the Caller can see the list.','<strong>Call and draw for 30 seconds.</strong> On GO, both Callers start calling out one item at a time in list order. Each Drawer sketches the item in its matching box before the Caller moves on. Stick figures and simple symbols are allowed. Words, letters and numbers as clues are out. The goal is to get through all 20 items in 30 seconds.','<strong>Put pens down and cover the grids.</strong> When time is up, turn both grids face down. Give each team a different list of similarly easy-to-draw items so the Drawers can take their recall turns aloud.','<strong>Recall one by one.</strong> Each Drawer names the items in box order, from Box 1 to Box 20, without help from their team. If they’re stuck, they can say “pass” and move to the next box. The facilitator checks each answer against the Caller’s list.'],
+ win:'Award <strong>1 point for each item correctly recalled</strong> in its original box position. The team with the <strong>most points out of 20</strong> wins. If the scores are tied, run a 10-second rematch with six new items.',
+ log:['Two numbered 4 × 5 grids and two pens per match','Two lists of 20 simple, drawable items of similar difficulty, such as sun, key, fish, crown and umbrella','A 30-second timer and a score sheet','Separate the teams enough for each Drawer to hear their own Caller clearly. Run the round back-to-back if noise makes simultaneous play difficult.'],
+ safe:[],sug:[],
+ deb:['Which sketches were easiest to remember? What made them stick?','When did a faster Caller help, and when did the Drawer need a beat to catch up?','What would your pair change if you had another 30 seconds?']}
+];
+const $=(s,r=document)=>r.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const steps=p=>Array.isArray(p)?p:p.split(/(?<=[.!?])\s+(?=[A-Z0-9“])/);
+/* title size so the longest word always fits the card width */
+const tsize=t=>{const L=Math.max(...t.split(/\s+/).map(w=>w.length));return Math.min(17,Math.max(9,80/(L*.6))).toFixed(1)};
+const frontHTML=g=>`<span class="ft" style="font-size:${tsize(g.t)}cqw">${g.t}</span><span class="hint">Tap to flip</span>`;
+const para=x=>Array.isArray(x)?`<ul>${x.map(i=>`<li>${i}</li>`).join('')}</ul>`:`<p>${x}</p>`;
+const sub=g=>g.ep?`${g.ep} event pts`:(g.tag||'');
+const rulesHTML=g=>`<div class="col">
+${g.obj?`<div class="sec"><h3>Objectives</h3>${para(g.obj)}</div>`:''}
+<div class="sec"><h3>How to play</h3><ol>${steps(g.play).map(s=>`<li>${s}</li>`).join('')}</ol></div></div>
+<div class="col">
+<div class="sec win"><h3>Win condition</h3><p>${g.win}</p></div>
+<div class="sec"><h3>Logistics</h3>${para(g.log)}</div>
+<div class="sec safe"><h3>Safety</h3>${g.safe.length||g.sug.length?`<ul>${g.safe.map(s=>`<li>${s}</li>`).join('')}${g.sug.map(s=>`<li><span class="sug">Suggested</span>${s}</li>`).join('')}</ul>`:'<p>Not specified in the source.</p>'}</div>
+${g.deb.length?`<div class="sec deb"><h3>Debrief</h3><ul>${g.deb.map(s=>`<li>${s}</li>`).join('')}</ul></div>`:''}</div>`;
+$('#deck').innerHTML=GAMES.map((g,i)=>`<button class="mini" type="button" data-i="${i}" id="mini-${i}" aria-haspopup="dialog" aria-label="${g.t}${g.ep?`, ${g.ep} event points`:''}. Open how to play"><span class="front">${frontHTML(g)}</span></button>`).join('');
+$('#printall').innerHTML=GAMES.map(g=>`<section class="back"><div class="bh"><div class="ht"><h2>${g.t}</h2><span class="ep">${sub(g)}</span></div></div><div class="bs">${rulesHTML(g)}</div></section>`).join('');
+
+let cur=-1,busy=false;
+const ratio=1.375;
+function target(){const vw=innerWidth,vh=innerHeight;if(vw<600)return {w:vw-24,h:vh-24,l:12,t:12};const w=Math.min(1000,vw-64),h=Math.min(760,vh-48);return {w,h,l:(vw-w)/2,t:(vh-h)/2}}
+function fit(big,f){if(innerWidth<600)return f;const need=$('.bh',big).offsetHeight+$('.bs',big).scrollHeight+6,h=Math.max(380,Math.min(innerHeight-48,need));Object.assign(f,{h,t:(innerHeight-h)/2});Object.assign(big.style,{top:f.t+'px',height:h+'px'});return f}
+function place(big,f,src){const r=src.getBoundingClientRect();big.style.transform=`translate(${r.left-f.l}px,${r.top-f.t}px) scale(${r.width/f.w},${r.height/f.h})`}
+function fill(i){const g=GAMES[i],ov=$('.ov');
+ $('.big .front',ov).innerHTML=frontHTML(g);$('#bt',ov).textContent=g.t;$('.ep',ov).textContent=sub(g);$('.ep',ov).classList.toggle('tag',!g.ep);$('.bs',ov).innerHTML=rulesHTML(g);$('.bs',ov).scrollTop=0;
+ $('.count',ov).textContent=`${i+1} of ${GAMES.length}`;$('#prev',ov).disabled=i===0;$('#next',ov).disabled=i===GAMES.length-1}
+function open(i){if(busy||cur>-1)return;busy=true;cur=i;const src=$(`[data-i="${i}"]`),f=target();
+ $('#ovroot').innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="bt"><div class="scrim" data-close></div>
+ <div class="big" style="left:${f.l}px;top:${f.t}px;width:${f.w}px;height:${f.h}px"><div class="flipper"><div class="front" aria-hidden="true"></div>
+ <section class="back"><div class="bh"><div class="ht"><h2 id="bt"></h2><span class="ep"></span></div><span class="count"></span><button class="ib" type="button" id="prev" aria-label="Previous game">←</button><button class="ib" type="button" id="next" aria-label="Next game">→</button><button class="ib x" type="button" data-close aria-label="Close">✕</button></div><div class="bs" tabindex="0"></div></section></div></div></div>`;
+ const ov=$('.ov'),big=$('.big',ov);fill(i);$('.bs',big).style.flex='none';$('.bs',big).style.height='auto';fit(big,f);$('.bs',big).style.cssText='';place(big,f,src);src.classList.add('lifted');document.body.style.overflow='hidden';
+ big.getBoundingClientRect();
+ requestAnimationFrame(()=>{big.style.transform='none';ov.classList.add('on')});
+ const done=()=>{busy=false;$('[data-close].ib',ov).focus({preventScroll:true})};reduce.matches?done():setTimeout(done,620);
+ ov.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close();if(e.target.closest('#prev'))step(-1);if(e.target.closest('#next'))step(1)});
+ ov.addEventListener('keydown',key)}
+function step(d){const n=cur+d;if(n<0||n>=GAMES.length)return;$(`[data-i="${cur}"]`).classList.remove('lifted');cur=n;$(`[data-i="${cur}"]`).classList.add('lifted');fill(cur);{const big=$('.big'),bs=$('.bs',big);bs.style.cssText='flex:none;height:auto';fit(big,{w:parseFloat(big.style.width),h:0,l:0,t:0});bs.style.cssText=''}const b=$(d<0?'#prev':'#next');(b.disabled?$('[data-close].ib'):b).focus()}
+function close(){if(busy||cur<0)return;busy=true;const ov=$('.ov'),big=$('.big',ov),src=$(`[data-i="${cur}"]`);
+ src.scrollIntoView({block:'nearest'});
+ const f={l:parseFloat(big.style.left),t:parseFloat(big.style.top),w:parseFloat(big.style.width),h:parseFloat(big.style.height)};
+ ov.classList.remove('on');place(big,f,src);
+ const end=()=>{src.classList.remove('lifted');$('#ovroot').innerHTML='';document.body.style.overflow='';cur=-1;busy=false;src.focus({preventScroll:true})};
+ reduce.matches?end():setTimeout(end,620)}
+function key(e){if(e.key==='Escape'){e.preventDefault();close();return}
+ if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}
+ if(e.key==='Tab'){const f=[...$('.ov').querySelectorAll('button:not([disabled]),[tabindex="0"]')],a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
+$('#deck').addEventListener('click',e=>{const b=e.target.closest('.mini');if(b)open(+b.dataset.i)});
+/* headline sized to fill the width, whatever font loads */
+const h1=$('.hero h1');
+const fitHead=()=>{h1.style.fontSize='100px';const w=Math.max(...[...h1.children].map(c=>c.offsetWidth));const avail=$('.hero').clientWidth-Math.max(40,innerWidth*.08);const byH=(innerHeight*.5)/(2*.84);h1.style.fontSize=Math.max(48,Math.min(300,100*avail/w,byH))+'px'};
+fitHead();document.fonts&&document.fonts.ready.then(fitHead);addEventListener('resize',fitHead);
+/* hero recedes as the panel slides over it */
+const hin=$('.hin');let tick=false;
+const onScroll=()=>{if(tick||reduce.matches)return;tick=true;requestAnimationFrame(()=>{const p=Math.min(1,scrollY/innerHeight);hin.style.transform=`translateY(${p*-40}px) scale(${1-p*.12})`;hin.style.opacity=String(1-p*.75);tick=false})};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+/* cards deal in as they scroll into view */
+const minis=[...document.querySelectorAll('.mini')];
+if('IntersectionObserver' in window&&!reduce.matches){const io=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){e.target.style.transitionDelay=`${(k++)*70}ms,${(k)*70}ms,0ms,0ms`;e.target.classList.add('shown');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});minis.forEach(m=>io.observe(m))}else minis.forEach(m=>m.classList.add('shown'));
+addEventListener('resize',()=>{const big=$('.big');if(!big||busy)return;const f=target();Object.assign(big.style,{left:f.l+'px',top:f.t+'px',width:f.w+'px',height:f.h+'px'})});
+}
+</script>
+</body>
+</html>
